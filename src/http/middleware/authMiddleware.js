@@ -1,7 +1,7 @@
-﻿const jwt = require("jsonwebtoken");
+const jwt = require("jsonwebtoken");
 const config = require("@src/config/auth.js");
 const UnauthorizedError = require("@src/error/unauthorizedError.js");
-const { setUserId } = require("@src/helper/requestContext.js");
+const { getMetadata, setAuth } = require("@src/helper/metadata.js");
 
 const getCookieToken = (req) => {
     const cookie = req.headers.cookie ?? "";
@@ -26,9 +26,9 @@ const authMiddleware = (req, res, next) => {
             issuer: config.jwt.issuer,
             audience: config.jwt.audience,
         });
-        req.user = { id: Number(payload.sub) };
-        req.authSource = cookieToken ? "cookie" : "bearer";
-        setUserId(req.user.id);
+        const metadata = getMetadata();
+        if (!metadata) return next(new Error("請求中繼資料尚未初始化"));
+        setAuth({ ...payload, id: Number(payload.sub) }, cookieToken ? "cookie" : "bearer");
         return next();
     } catch {
         return next(new UnauthorizedError("Token 無效或已過期"));

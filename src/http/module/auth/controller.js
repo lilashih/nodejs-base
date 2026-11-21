@@ -1,4 +1,5 @@
-﻿const response = require("@src/http/common/response.js");
+const { getUserId } = require("@src/helper/metadata.js");
+const response = require("@src/http/common/response.js");
 const service = require("./service.js");
 const { setAuthCookie, clearAuthCookie } = require("./cookie.js");
 
@@ -45,7 +46,7 @@ const sessionLogout = (req, res) => {
 
 const me = async (req, res, next) => {
     try {
-        return response.success(res, { user: await service.getById(req.user.id) });
+        return response.success(res, { user: await service.getById(getUserId()) });
     } catch (error) {
         return next(error);
     }

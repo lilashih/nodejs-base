@@ -100,7 +100,7 @@ CORS 與 CSRF 是兩道不同的檢查，CORS 用來設定允許瀏覽器從指�
 
 ## 四、可信任代理概念（Trust Proxy）
 
-後端在記錄用戶端 IP 時（[requestContextMiddleware.js](../src/http/middleware/requestContextMiddleware.js)），優先依賴 Express 的 `req.ip`。
+後端在記錄用戶端 IP 時（[metadataMiddleware.js](../src/http/middleware/metadataMiddleware.js)），優先依賴 Express 的 `req.ip`。
 
 * **本地開發**：`APP_TRUST_PROXY=loopback`（預設值），信任本機環回連線。
 * **無反代直接對外**：應設為 `APP_TRUST_PROXY=false`，防止偽造 `X-Forwarded-For`。

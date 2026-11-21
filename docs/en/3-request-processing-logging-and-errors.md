@@ -25,7 +25,7 @@ The global middleware chain and Express instance are assembled by [src/http/app.
 ```mermaid
 flowchart TD
     Client["The client sends an HTTP request"] --> DisableHeader["Express initialization<br/>disables the X-Powered-By setting and<br/>enables trust proxy."]
-    DisableHeader --> M1["1. requestContextMiddleware<br/>generates a UUID and writes it to X-Request-Id<br/>Normalize the IP and initialize AsyncLocalStorage"]
+    DisableHeader --> M1["1. metadataMiddleware<br/>驗證或產生 Request ID 並寫入回應標頭<br/>Normalize the IP and initialize AsyncLocalStorage"]
     M1 --> M2["2. accessLogMiddleware<br/>listens to the res.finish event<br/>Calculate the overall durationMs"]
     M2 --> M3["3. corsMiddleware<br/>checks the source whitelist and the preflight request OPTIONS"]
     M3 --> M4["4. Body Parsers (JSON/URL-encoded)<br/>Limit packet size, extract rawBody"]
@@ -51,7 +51,7 @@ flowchart TD
 |order|Component/Interposer|File path|Responsibilities and Key Behaviors|
 | :--- | :--- | :--- | :--- |
 | **0** |Express basic configuration| [src/http/app.js](../../src/http/app.js) |Disable the X-Powered-By header to reduce fingerprinting risks, and configure the trust proxy to support reverse proxies.|
-| **1** | [requestContextMiddleware](../../src/http/middleware/requestContextMiddleware.js) | `src/http/middleware/` |Use crypto.randomUUID() to generate a tracking ID and set the X-Request-Id, normalize the client IP, and enable asynchronous tracking through runRequestContext().|
+| **1** | [metadataMiddleware](../../src/http/middleware/metadataMiddleware.js) | `src/http/middleware/` |驗證外部 X-Request-Id，無效時產生 UUID 並寫入回應標頭, normalize the client IP, and enable asynchronous tracking through runMetadata().|
 | **2** | [accessLogMiddleware](../../src/http/middleware/accessLogMiddleware.js) | `src/http/middleware/` |Record the request start time, and use Access Logger to record the status code and processing time when the response is completed.|
 | **3** | [corsMiddleware](../../src/http/middleware/corsMiddleware.js) | `src/http/middleware/` |Set cross-origin headers according to the CORS_ORIGINS whitelist and respond quickly with 204 to OPTIONS preflight requests.|
 | **4** |Body Parsers|Express built-in|Parse JSON and URL-encoded data, set request size limit (default 10MB), and reserve req.rawBody for signature verification.|
@@ -69,7 +69,7 @@ After entering the business module (such as the article module [src/http/module/
 // Example: Protected New Post Routing
 router.post(
     "/posts",
-    authMiddleware,       // 1. Validate the Cookie Session or Bearer Token, and write it to the Context using setUserId().
+    authMiddleware,       // 1. Validate the Cookie Session or Bearer Token, and write it to the Context using setAuth().
     csrfMiddleware,       // 2. CSRF Protection
     request.postBody,     // 3. express-validator field specification validation
     validateMiddleware,   // 4. Validation execution (throw ValidationError 422 on failure, inject req.validated on success)
@@ -85,25 +85,25 @@ router.post(
 
 In Node.js's asynchronous event loop (Event Loop), the server can handle multiple HTTP Requests at the same time. Since each request may go through multiple await, Promise or other asynchronous operations, the execution process will continue to be interleaved, so it is difficult to determine which HTTP Request the currently executing code belongs to simply relying on general variables.
 
-In order to solve this problem, this project encapsulates the Node.js native `AsyncLocalStorage` in [src/helper/requestContext.js](../../src/helper/requestContext.js), so that each HTTP Request can have an independent asynchronous context (Request Context).
+In order to solve this problem, this project encapsulates the Node.js native `AsyncLocalStorage` in [src/helper/metadata.js](../../src/helper/metadata.js), so that each HTTP Request can have an independent asynchronous context (Request Context).
 
 
 ### 2. Context fields and life cycle
 
 |Field name|type|File path|illustrate|
 | :--- | :--- | :--- | :--- |
-| `requestId` | `string` (UUID v4) | `requestContextMiddleware`  |Automatically generate a unique request identification code to track the request process and write the X-Request-Id response header synchronously.|
-| `method` | `string` | `requestContextMiddleware`  |Log HTTP request methods (such as GET, POST) from req.method.|
-| `url` | `string` | `requestContextMiddleware`  |To record the complete relative path and query parameters of the request, req.originalUrl is used first, followed by req.url.|
-| `clientIp` | `string` | `requestContextMiddleware`  |Record the client IP, preferably taken from req.ip, and process IPv4-mapped IPv6 and local loopback addresses uniformly.|
-| `userId` | `number` |After `authMiddleware` successfully verified Token|Record the identification code of the authenticated user, obtained from req.user.id and written into the request context; not set when not authenticated.|
+| `requestId` | `string` (UUID v4) | `metadataMiddleware`  |沿用格式有效的外部 X-Request-Id；否則產生 UUID，並寫入回應標頭。|
+| `method` | `string` | `metadataMiddleware`  |Log HTTP request methods (such as GET, POST) from req.method.|
+| `url` | `string` | `metadataMiddleware`  |To record the complete relative path and query parameters of the request, req.originalUrl is used first, followed by req.url.|
+| `clientIp` | `string` | `metadataMiddleware`  |Record the client IP, preferably taken from req.ip, and process IPv4-mapped IPv6 and local loopback addresses uniformly.|
+| `userId` | `number` |After `authMiddleware` successfully verified Token|Record the identification code of the authenticated user, obtained from getUserId() and written into the request context; not set when not authenticated.|
 
-`requestContextMiddleware` is the first middleware registered before global routing, and a context containing the first four fields will be created at once. `userId` will only be added after the request enters a route that applies `authMiddleware` and the Token verification is successful.
+`metadataMiddleware` is the first middleware registered before global routing, and a context containing the first four fields will be created at once. `userId` will only be added after the request enters a route that applies `authMiddleware` and the Token verification is successful.
 
 > [!IMPORTANT]
 > **Security and Non-HTTP Task Protection**:
-> - The `X-Request-Id` header supplied by an external client **is not** used directly as the server tracking ID. The backend always issues a new, secure random UUID to prevent forgery or correlation conflicts.
-> - When background tasks (such as CLI scheduling, migration or unit testing) call `getRequestContext()`, `null` will be returned. Therefore, the logging tool and the public module have implemented security protection and can still record safely when the context is empty.
+> - 外部 `X-Request-Id` 僅在長度為 1 至 128，且字元限於英數、`-`、`_`、`.`、`:` 時沿用；其餘情況由後端產生 UUID。
+> - When background tasks (such as CLI scheduling, migration or unit testing) call `getMetadata()`, `null` will be returned. Therefore, the logging tool and the public module have implemented security protection and can still record safely when the context is empty.
 
 ---
 
@@ -281,7 +281,7 @@ module.exports = createLogger({
     filename: `${config.folder}/migrate-%DATE%.log`,
     retentionDays: config.retentionDays,
     consoleEnabled: true,
-    requestContextEnabled: false,
+    includeMetadata: false,
     watchLog: false, // Key point: Disable persistent file monitoring to ensure that the process exits naturally after the CLI task is completed.
 });
 ```

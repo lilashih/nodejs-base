@@ -59,6 +59,7 @@ const createRunner = ({ logger } = {}) => {
 
     return {
         async up() {
+            logger.info("=========== 開始執行 migration ===========");
             await knex.migrate.list(migrationOptions);
             const result = await knex.migrate.latest(migrationOptions);
             const migrations = result?.[1] ?? [];
@@ -66,6 +67,7 @@ const createRunner = ({ logger } = {}) => {
                 migrations.length ? "Migration 批次執行完成" : "沒有需要執行的 Migration",
                 { count: migrations.length, migrations },
             );
+            logger.info("=========== 結束執行 migration ===========");
             return result;
         },
         async rollback(step) {

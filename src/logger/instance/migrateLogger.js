@@ -8,6 +8,6 @@ module.exports = createLogger({
     filename: `${config.folder}/migrate-%DATE%.log`,
     retentionDays: config.retentionDays,
     consoleEnabled: true,
-    requestContextEnabled: false,
+    includeMetadata: false,
     watchLog: false,
 });

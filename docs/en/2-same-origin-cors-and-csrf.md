@@ -100,7 +100,7 @@ For example, the frontend is deployed on `https://app.example.com`, the API is d
 
 ## 4. Trust Proxy Concept
 
-When the backend records the client IP ([requestContextMiddleware.js](../../src/http/middleware/requestContextMiddleware.js)), it preferentially relies on Express's `req.ip`.
+When the backend records the client IP ([metadataMiddleware.js](../../src/http/middleware/metadataMiddleware.js)), it preferentially relies on Express's `req.ip`.
 
 * **Local development**: `APP_TRUST_PROXY=loopback` (default value), trust the local loopback connection.
 * **Direct external without reverse proxy**: should be set to `APP_TRUST_PROXY=false` to prevent forgery of `X-Forwarded-For`.

@@ -1,4 +1,5 @@
-﻿const ForbiddenError = require("@src/error/forbiddenError.js");
+const ForbiddenError = require("@src/error/forbiddenError.js");
+const { getAuthSource } = require("@src/helper/metadata.js");
 
 const sameHost = (value, host) => {
     if (!value || !host) return false;
@@ -11,7 +12,7 @@ const sameHost = (value, host) => {
 };
 
 const csrfMiddleware = (req, res, next) => {
-    if (req.authSource !== "cookie" || !["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) return next();
+    if (getAuthSource() !== "cookie" || !["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) return next();
     const host = req.get("host");
     if (sameHost(req.get("origin"), host) || sameHost(req.get("referer"), host)) return next();
     return next(new ForbiddenError("無效的跨站請求"));

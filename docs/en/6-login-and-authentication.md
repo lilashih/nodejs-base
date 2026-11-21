@@ -106,7 +106,7 @@ Global authentication middleware [src/http/middleware/authMiddleware.js](../../s
 
 1. **Read Cookies First**: Check the request header for a cookie named `token`.
 2. **Bounce Check Authorization**: Only read the `Authorization: Bearer <token>` header if no cookie is carried or the value is an empty string.
-3. **Verification and Injection**: Verify the selected JWT signature, period, algorithm (HS256), issuer and audience; after passing, put the user ID into `req.user.id`, record the authentication source `req.authSource` (`cookie` or `bearer`), and bind it to the asynchronous log context through `setUserId()`.
+3. **Verification and Injection**: Verify the selected JWT signature, period, algorithm (HS256), issuer and audience; after passing, put the user ID into `getUserId()`, record the authentication source `getAuthSource()` (`cookie` or `bearer`), and bind it to the asynchronous log context through `setAuth()`.
 
 > [!WARNING]
 > **Credential Mutual Exclusion Principle**: If the request carries a cookie but the cookie has expired or expired, the middleware will **directly throw an HTTP 401 error and will never return the Bearer header** in the attempted request. If a legal Cookie and Bearer Token are provided at the same time, the system will always use the Cookie's identity as the criterion.
@@ -119,7 +119,7 @@ To ensure the security of operations in Cookie Session mode, the write route tha
 
 ### 6.1 Protection rules and comparison mechanism
 
-* **Protection object**: Only effective for write requests with `req.authSource === "cookie"` and HTTP Method `POST`, `PUT`, `PATCH`, `DELETE`; **Bearer Token requests are not subject to this check**.
+* **Protection object**: Only effective for write requests with `getAuthSource() === "cookie"` and HTTP Method `POST`, `PUT`, `PATCH`, `DELETE`; **Bearer Token requests are not subject to this check**.
 * **Host comparison rules**: Compare the Host (including host name and Port, not limited to http/https) of the request header `Origin` or `Referer`, which must completely match the `Host` of the current API request; if both are empty or inconsistent, HTTP 403 `無效的跨站請求` will be thrown immediately.
 
 ### 6.2 Cross-origin deployment considerations

@@ -130,7 +130,7 @@ describe("Daily Rotate 日誌每日輪轉", () => {
             level: "info",
             filename,
             consoleEnabled: false,
-            requestContextEnabled: false,
+            includeMetadata: false,
             fileEnabled: true,
         });
 

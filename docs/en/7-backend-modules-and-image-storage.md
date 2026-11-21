@@ -50,7 +50,7 @@ flowchart TD
   - Image processing: `@src/helper/image.js`
   - File operation: `@src/helper/file.js`
   - Paging processing: `@src/helper/pagination.js`
-  - Asynchronous link tracing: `@src/helper/requestContext.js`
+  - Asynchronous link tracing: `@src/helper/metadata.js`
 
 ---
 
@@ -66,9 +66,9 @@ In order to prevent unverified malicious parameters from penetrating into the bu
    - Verification successful: Use `matchedData(req)` to retrieve the whitelist fields that meet the verification rules and store them in `req.validated` to prevent undefined fields from entering the business logic. .
 3. `controller.js` uniformly obtains verified whitelist data from `req.validated` to prevent unauthorized fields from being written and reduce the risk of Mass Assignment vulnerabilities.
 
-### 2.2 Identity and permission value principles (trust `req.user.id`)
+### 2.2 Identity and permission value principles (trust `getUserId()`)
 
-- **Single Source of Trust**: In the protected endpoint, the current user's ID is always obtained from `req.user.id` (injected after verifying the JWT by `authMiddleware`).
+- **Single Source of Trust**: In the protected endpoint, the current user's ID is always obtained from `getUserId()` (injected after verifying the JWT by `authMiddleware`).
 - **Strictly Prohibited Vulnerabilities**: **Absolutely prohibited** from reading the current user's identity from `req.body.userId`, `req.query.userId` or URL parameters to prevent identity forgery (BOLA/IDOR).
 
 ### 2.3 The middleware pipeline for writing routes (Middleware Pipeline)
@@ -98,7 +98,7 @@ router.post(
 | `/api/posts/:id` | `GET` |public|Query a single article. If the article is a draft or does not exist, 404 will be returned.| 200 |
 | `/api/posts/mine` | `GET` |Login required|Only queries all articles created by the current logged-in user, including drafts and published ones.| 200 |
 | `/api/posts/mine/:id` | `GET` |Login required|Query the specific articles of the current logged-in user. If the user is not the author or does not exist, a 404 will be returned.| 200 |
-| `/api/posts` | `POST` |Login required|Create a new article and automatically bind `author_id` to the current `req.user.id`.| 201 |
+| `/api/posts` | `POST` |Login required|Create a new article and automatically bind `author_id` to the current `getUserId()`.| 201 |
 | `/api/posts/:id` | `PUT` |Login required|Completely update the article, the article does not exist and returns 404, non-author returns 403 Forbidden.| 200 |
 | `/api/posts/:id` | `DELETE` |Login required|Delete the article, the article does not exist and will return 404, non-author will return 403 Forbidden.| 200 |
 

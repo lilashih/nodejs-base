@@ -102,7 +102,7 @@ server {
 2. **`proxy_set_header X-Forwarded-Proto $scheme;`**：
    - Notify the backend that the external connection protocol is `https`, and the backend uses this to determine the connection security level and ensure that the Cookie Secure flag takes effect normally.
 3. **`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`**：
-   - Attach the real client IP to the header layer by layer, and cooperate with the backend `requestContextMiddleware` to resolve the real visitor address.
+   - Attach the real client IP to the header layer by layer, and cooperate with the backend `metadataMiddleware` to resolve the real visitor address.
 4. **`client_max_body_size 10m;`**：
    - Nginx's default body limit is only 1MB. If the user uploads a larger image, Nginx will directly respond with `413 Request Entity Too Large` on the first line. This value must be greater than or equal to the backend's `UPLOAD_JSON_LIMIT` (default 10MB).
 

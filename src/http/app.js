@@ -3,7 +3,7 @@ const uploadConfig = require("@src/config/upload.js");
 const { trustProxy } = require("@src/config/app.js");
 const { resolveAppPath } = require("@src/helper/file.js");
 const { corsMiddleware } = require("@src/http/middleware/corsMiddleware.js");
-const { requestContextMiddleware } = require("@src/http/middleware/requestContextMiddleware.js");
+const { metadataMiddleware } = require("@src/http/middleware/metadataMiddleware.js");
 const { accessLogMiddleware } = require("@src/http/middleware/accessLogMiddleware.js");
 const { notFoundMiddleware } = require("@src/http/middleware/notFoundMiddleware.js");
 const { errorMiddleware } = require("@src/http/middleware/errorMiddleware.js");
@@ -13,7 +13,7 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", trustProxy);
 
-app.use(requestContextMiddleware);
+app.use(metadataMiddleware);
 app.use(accessLogMiddleware);
 app.use(corsMiddleware);
 app.use(

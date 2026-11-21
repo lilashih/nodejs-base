@@ -2,14 +2,14 @@ const fs = require("fs");
 const path = require("path");
 const winston = require("winston");
 
-const { getRequestContext } = require("@src/helper/requestContext.js");
+const { toMap } = require("@src/helper/metadata.js");
 const DailyRotate = require("@src/logger/dailyRotate.js");
 
-const buildLogFormat = ({ requestContextEnabled = true } = {}) => {
+const buildLogFormat = ({ includeMetadata = true } = {}) => {
     const enrichContext = winston.format((info) => {
-        if (!requestContextEnabled) return info;
+        if (!includeMetadata) return info;
 
-        const context = getRequestContext();
+        const context = toMap();
         if (context) info.context = context;
         return info;
     });
@@ -42,7 +42,7 @@ const createLogger = ({
     filename,
     retentionDays = 0,
     consoleEnabled = false,
-    requestContextEnabled = true,
+    includeMetadata = true,
     fileEnabled = true,
     watchLog = true,
 }) => {
@@ -60,7 +60,7 @@ const createLogger = ({
 
     return winston.createLogger({
         level,
-        format: buildLogFormat({ requestContextEnabled }),
+        format: buildLogFormat({ includeMetadata }),
         transports,
         silent: transports.length === 0,
     });

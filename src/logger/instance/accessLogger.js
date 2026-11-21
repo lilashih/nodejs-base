@@ -7,6 +7,6 @@ module.exports = createLogger({
     filename: `${config.folder}/access-%DATE%.log`,
     retentionDays: config.retentionDays,
     consoleEnabled: false,
-    requestContextEnabled: true,
+    includeMetadata: true,
     fileEnabled: config.enableAccessLog && mode !== "test",
 });
