@@ -81,6 +81,6 @@ const request = async (method, path, data = null, options = {}) => {
   return result;
 };
 
-export default { request, fieldErrors };
+export default { request };
 
 

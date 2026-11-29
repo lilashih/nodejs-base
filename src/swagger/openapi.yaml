@@ -7,7 +7,7 @@ info:
 
     分頁參數：`page` 預設為 `1`；`perPage` 預設為 `100`，最大為 `100`。
 
-    認證可使用 Cookie Session 或 Bearer JWT。系統會優先驗證 Cookie 中的登入憑證；請求未帶 Cookie 時，才會驗證 Authorization 標頭中的 Bearer token。若 Cookie 中的憑證無效，不會改用 Bearer token。使用 Cookie 認證新增、修改或刪除資料時，請求須提供與主機相同的 Origin 或 Referer。
+    認證可使用 Cookie Session 或 Bearer JWT。系統會優先驗證 Cookie 中的登入憑證；請求未帶 Cookie 時，才會驗證 Authorization 表頭中的 Bearer token。若 Cookie 中的憑證無效，不會改用 Bearer token。使用 Cookie 認證新增、修改或刪除資料時，請求須提供與主機相同的 Origin 或 Referer。
 servers:
   - url: /api
 tags:

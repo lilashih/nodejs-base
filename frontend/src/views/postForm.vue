@@ -95,9 +95,9 @@ const save = async () => {
 </script>
 
 <template>
-  <div class="editorPage">
+  <div>
     <RouterLink class="back" to="/my-posts">← 返回我的文章</RouterLink>
-    <div class="pageTitle editorTitle"><div><span class="eyebrow">EDITOR</span><h1>{{ editing ? "編輯文章" : "新增文章" }}</h1><p>先把想法寫下來，準備好再發布。</p></div></div>
+    <div class="pageTitle editorTitle"><div><span class="eyebrow">EDITOR</span><h1>{{ editing ? "編輯文章" : "新增文章" }}</h1></div></div>
     <p v-if="loading" class="stateMessage" role="status">正在載入文章…</p>
     <form v-else class="editorLayout" @submit.prevent="save">
       <div class="editorMain">

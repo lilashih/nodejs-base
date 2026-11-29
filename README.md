@@ -21,7 +21,7 @@ pnpm migrate
 pnpm dev
 ~~~
 
-預設前端為 http://127.0.0.1:3000/app/，API 連線測試可呼叫 /api/health，debug／test 模式下可以開啟 API 文檔為 /apidoc。
+預設前端為 http://127.0.0.1:3000/app/ ，API 連線測試可呼叫 /api/health，debug／test 模式下可以開啟 API 文檔為 /apidoc。
 
 `pnpm dev` 會啟動背景 PM2 後端並監看前端建置，若要關閉服務以 `pnpm stop` 停止後端，詳細設定見 [環境設定與啟動](docs/1-環境設定與啟動.md)。
 
