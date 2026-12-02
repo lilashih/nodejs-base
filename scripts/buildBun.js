@@ -46,6 +46,32 @@ const removeFileIfExists = (filePath) => {
     }
 };
 
+const resolvePackageName = () => {
+    const packageJsonPath = path.join(projectRoot, "package.json");
+    if (!fs.existsSync(packageJsonPath)) return "";
+
+    try {
+        const packageData = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
+        return typeof packageData.name === "string" ? packageData.name.trim() : "";
+    } catch {
+        return "";
+    }
+};
+
+const formatWindowsArgumentValue = (value) => {
+    return /\s/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value;
+};
+
+const resolveWindowsMetadataArguments = (isWindows, packageName) => {
+    if (!isWindows || !packageName) return [];
+
+    const formattedName = formatWindowsArgumentValue(packageName);
+    return [
+        `--windows-title=${formattedName}`,
+        `--windows-description=${formattedName}`,
+    ];
+};
+
 const resolveWindowsIconArguments = (isWindows) => {
     if (!isWindows) return [];
 
@@ -145,6 +171,8 @@ const build = () => {
     const bunTargetFlag = isWindows ? "bun-windows-x64-modern" : "bun-linux-x64-modern";
     const appExecutableName = isWindows ? "app.exe" : "app";
     const migrateExecutableName = isWindows ? "migrate.exe" : "migrate";
+    const packageName = resolvePackageName();
+    const windowsMetadataArguments = resolveWindowsMetadataArguments(isWindows, packageName);
     const windowsIconArguments = resolveWindowsIconArguments(isWindows);
 
     const appOutputPath = path.join(releaseDir, appExecutableName);
@@ -157,6 +185,7 @@ const build = () => {
         "--compile",
         "--minify",
         `--target=${bunTargetFlag}`,
+        ...windowsMetadataArguments,
         "src/app.js",
         "--outfile",
         appOutputPath,
@@ -181,6 +210,7 @@ const build = () => {
         "--compile",
         "--minify",
         `--target=${bunTargetFlag}`,
+        ...windowsMetadataArguments,
         ...externalArguments,
         "scripts/migrate.js",
         "--outfile",

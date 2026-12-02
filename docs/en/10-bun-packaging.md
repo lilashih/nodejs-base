@@ -103,7 +103,9 @@ node scripts/buildBun.js --target=windows --skip-frontend
 
 Windows executable file icon setting: If `frontend/public/favicon.ico` exists and conforms to the uncompressed DIB/BMP format during construction, the icon will be automatically set for `app.exe` and `migrate.exe` through `--windows-icon`; if the file does not exist or uses an unsupported PNG compression format, a prompt will be displayed and the Bun default icon will be used instead to ensure that the build process is not interrupted.
 
-Note: `--windows-icon` must be compiled in a Windows environment to be used.
+Windows executable file name setting: When building the Windows target, `name` is read from `package.json` and written into the executable metadata of `app.exe` and `migrate.exe` via `--windows-title` and `--windows-description`, preventing Windows Task Manager from displaying the default `Bun` name.
+
+Note: `--windows-icon`, `--windows-title`, and `--windows-description` must be compiled in a Windows environment to be used.
 
 ### 2.4 Knex multi-dialect External exclusion optimization
 

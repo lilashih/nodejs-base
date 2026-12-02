@@ -103,7 +103,9 @@ node scripts/buildBun.js --target=windows --skip-frontend
 
 Windows 執行檔圖示設定： 建置時若存在 `frontend/public/favicon.ico` 存在且符合未壓縮 DIB/BMP 格式，則自動透過 `--windows-icon` 為 `app.exe` 與 `migrate.exe` 設定圖示；若檔案不存在或使用不支援的 PNG 壓縮格式，則顯示提示並改用 Bun 預設圖示，確保建置流程不中斷。
 
-注意： `--windows-icon` 須在 Windows 環境下編譯才能使用。
+Windows 執行檔名稱設定：建置 Windows 目標時會從 `package.json` 讀取 `name`，並透過 `--windows-title` 與 `--windows-description` 寫入 `app.exe` 與 `migrate.exe` 的執行檔中繼資料，避免工作管理員名稱顯示為預設的 `Bun`。
+
+注意： `--windows-icon`、`--windows-title` 與 `--windows-description` 須在 Windows 環境下編譯才能使用。
 
 ### 2.4 Knex 多方言 External 排除優化
 
