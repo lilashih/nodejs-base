@@ -1,0 +1,20 @@
+[
+  {
+    "os": "windows",
+    "title": "nodejs-base",
+    "type": "exe",
+    "key": "app",
+    "start": "start /B app.exe >nul 2>&1",
+    "stop": "taskkill /IM app.exe /F",
+    "install": "migrate.exe"
+  },
+  {
+    "os": "linux",
+    "title": "nodejs-base",
+    "type": "exe",
+    "key": "app",
+    "start": "nohup ./app > ./app.log 2>&1 &",
+    "stop": "pkill -f app",
+    "install": "./migrate"
+  }
+] 

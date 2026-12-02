@@ -10,6 +10,8 @@ const logger = require("./logger/instance/appLogger.js");
 const { frontendIndexPath } = require("./config/frontend.js");
 const { hasEmbeddedFrontend } = require("./http/asset/embeddedAssets.js");
 
+const DEFAULT_SHUTDOWN_TIMEOUT_MS = 5000;
+
 const start = async () => {
     if (!authConfig.jwt.secret || authConfig.jwt.secret.length < 32) {
         throw new Error("JWT_SECRET 必須設定為至少 32 個字元");
@@ -38,6 +40,47 @@ const stop = async (server) => {
     await db.close();
 };
 
+const createShutdownHandler = ({
+    getServer,
+    stopHandler = stop,
+    log = logger,
+    exit = process.exit,
+    timeoutMs = DEFAULT_SHUTDOWN_TIMEOUT_MS,
+} = {}) => {
+    let isShuttingDown = false;
+
+    return async (signal) => {
+        if (isShuttingDown) return;
+        isShuttingDown = true;
+
+        let forceExitTimer;
+        try {
+            log.info(`收到 ${signal}，關閉應用程式`);
+
+            // 避免連線或資源遲遲未釋放導致進程卡死，超時後強制結束
+            forceExitTimer = setTimeout(() => {
+                try {
+                    log.error(`關閉應用程式逾時（超過 ${timeoutMs}ms），強制結束程序`);
+                } finally {
+                    exit(1);
+                }
+            }, timeoutMs);
+            forceExitTimer.unref?.();
+
+            await stopHandler(getServer?.());
+            clearTimeout(forceExitTimer);
+            exit(0);
+        } catch (error) {
+            clearTimeout(forceExitTimer);
+            try {
+                log.error("關閉應用程式失敗", { errorMessage: error.message, stack: error.stack });
+            } finally {
+                exit(1);
+            }
+        }
+    };
+};
+
 if (require.main === module) {
     let server;
 
@@ -53,16 +96,9 @@ if (require.main === module) {
                 .finally(() => process.exit(1));
         });
 
-    const shutdown = async (signal) => {
-        logger.info(`收到 ${signal}，關閉應用程式`);
-        try {
-            await stop(server);
-            process.exit(0);
-        } catch (error) {
-            logger.error("關閉應用程式失敗", { errorMessage: error.message, stack: error.stack });
-            process.exit(1);
-        }
-    };
+    const shutdown = createShutdownHandler({
+        getServer: () => server,
+    });
 
     process.once("SIGINT", () => shutdown("SIGINT"));
     process.once("SIGTERM", () => shutdown("SIGTERM"));
@@ -76,4 +112,9 @@ if (require.main === module) {
     });
 }
 
-module.exports = { start, stop };
+module.exports = {
+    DEFAULT_SHUTDOWN_TIMEOUT_MS,
+    createShutdownHandler,
+    start,
+    stop,
+};

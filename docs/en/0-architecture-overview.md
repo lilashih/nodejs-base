@@ -140,7 +140,8 @@ nodejs-base/
 ├─ scripts/                     # Maintenance and build scripts (buildBun, buildEmbedded, checkSyntax, migrate, etc.)
 ├─ test/                        # Automated testing (unit testing, API contract testing, fixture mock resources)
 ├─ docs/                        # Project System Architecture and Development Deployment Documents (0 to 11)
-├─ release/                     # Clean, single-file release delivery catalog (containing only app.exe and migrate.exe, with no external front-end clutter)
+├─ release/                     # Clean, single-file release delivery catalog (delivers only app.exe and migrate.exe, with no external front-end clutter)
+│  └─ project.json              # Platform command reference for start, stop, and install
 ├─ storage/                     # Runtime dynamic data (log/, uploads/, SQLite database/)
 ├─ .agents/skills/              # Project Specifications and AI Agent Skill Descriptions
 ├─ .env.example                 # Environment Variable Configuration Template

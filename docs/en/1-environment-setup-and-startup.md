@@ -169,9 +169,10 @@ The backend loads environment variables during Node.js execution:
 
 ### 3.3 Graceful Shutdown
 
-The service listens for operating system signals and global exceptions:
-- When receiving `SIGINT` or `SIGTERM`, close the HTTP listener and database connection in order to ensure that the request in progress is processed before safely ending the process.
-- Intercept uncaught exceptions (`uncaughtException`) and unhandled rejections (`unhandledRejection`), record the complete error stack and exit the process safely.
+The service listens for operating system signals and global exceptions, and handles shutdown protection via `createShutdownHandler` in [src/app.js](../../src/app.js):
+- When receiving `SIGINT` or `SIGTERM`, close the HTTP listener and database connection in order to ensure that the request in progress is processed before safely ending the process with `exit(0)`.
+- Intercept uncaught exceptions (`uncaughtException`) and unhandled rejections (`unhandledRejection`), record the complete error stack and trigger the shutdown flow.
+- **Reentrancy protection and timeout forced exit**: Once shutdown starts, repeated signals or exceptions are ignored to avoid duplicate cleanup. The default timeout is `5000ms` (`DEFAULT_SHUTDOWN_TIMEOUT_MS`); if resources fail to release in time or an error occurs during shutdown, an error log is recorded and the process forces exit with `exit(1)`.
 
 ---
 
