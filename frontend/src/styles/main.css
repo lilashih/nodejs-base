@@ -139,7 +139,7 @@ main {
   margin:14px 0 15px;
 }
 
-.hero p,.pageTitle p,.articleHead p {
+.hero p,.pageTitle p {
   color:#64736b;
   line-height:1.8;
   margin:0;
@@ -892,12 +892,6 @@ main {
   text-decoration:underline;
 }
 
-@media(max-width:620px) {
-  .headerRow {
-    justify-content:space-between;
-  }
-}
-
 .siteShell {
   display:flex;
   min-height:100vh;
@@ -918,11 +912,6 @@ main {
 
 .textButton:hover {
   text-decoration:underline;
-}
-
-.navAction.active {
-  background:#1d382e;
-  color:#fff;
 }
 
 .cardCoverImage {
@@ -983,10 +972,6 @@ main {
   .manageActions {
     grid-column:2;
     flex-wrap:wrap;
-  }
-
-  .manageActions .button {
-    grid-column:auto;
   }
 }
 
